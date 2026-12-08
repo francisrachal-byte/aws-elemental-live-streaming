@@ -1,0 +1,185 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: Single-pipeline MediaLive channel with managed MediaPackage v2 CMAF Ingest
+
+Parameters:
+  ChannelName:
+    Type: String
+  ChannelClass:
+    Type: String
+    AllowedValues: [SINGLE_PIPELINE]
+  InputId:
+    Type: String
+  InputCodec:
+    Type: String
+    AllowedValues: [AVC]
+  InputMaximumBitrate:
+    Type: String
+    AllowedValues: [MAX_10_MBPS]
+  MediaLiveRoleArn:
+    Type: String
+  MediaPackageChannelGroup:
+    Type: String
+  MediaPackageChannel:
+    Type: String
+  OutputFrameRate:
+    Type: Number
+  GopFrames:
+    Type: Number
+  SegmentSeconds:
+    Type: Number
+  HdWidth:
+    Type: Number
+  HdHeight:
+    Type: Number
+  HdBitrate:
+    Type: Number
+  HdBufferSize:
+    Type: Number
+  SdWidth:
+    Type: Number
+  SdHeight:
+    Type: Number
+  SdBitrate:
+    Type: Number
+  SdBufferSize:
+    Type: Number
+  AudioBitrate:
+    Type: Number
+  AudioSampleRate:
+    Type: Number
+  ProjectTag:
+    Type: String
+  EnvironmentTag:
+    Type: String
+  ManagedByTag:
+    Type: String
+  PurposeTag:
+    Type: String
+
+Resources:
+  MediaLiveChannel:
+    Type: AWS::MediaLive::Channel
+    Properties:
+      Name: !Ref ChannelName
+      ChannelClass: !Ref ChannelClass
+      RoleArn: !Ref MediaLiveRoleArn
+      LogLevel: ERROR
+      Tags:
+        Project: !Ref ProjectTag
+        Environment: !Ref EnvironmentTag
+        ManagedBy: !Ref ManagedByTag
+        Purpose: !Ref PurposeTag
+      InputSpecification:
+        Codec: !Ref InputCodec
+        MaximumBitrate: !Ref InputMaximumBitrate
+        Resolution: HD
+      InputAttachments:
+        - InputId: !Ref InputId
+          InputAttachmentName: obs
+          InputSettings:
+            AudioSelectors:
+              - Name: obs-audio
+      Destinations:
+        - Id: packaging
+          MediaPackageSettings:
+            - ChannelGroup: !Ref MediaPackageChannelGroup
+              ChannelName: !Ref MediaPackageChannel
+      EncoderSettings:
+        TimecodeConfig:
+          Source: SYSTEMCLOCK
+        VideoDescriptions:
+          - Name: video-720p
+            Width: !Ref HdWidth
+            Height: !Ref HdHeight
+            CodecSettings:
+              H264Settings:
+                Bitrate: !Ref HdBitrate
+                RateControlMode: CBR
+                BufSize: !Ref HdBufferSize
+                BufFillPct: 90
+                QualityLevel: STANDARD_QUALITY
+                Profile: MAIN
+                ScanType: PROGRESSIVE
+                ParControl: SPECIFIED
+                ParNumerator: 1
+                ParDenominator: 1
+                FramerateControl: SPECIFIED
+                FramerateNumerator: !Ref OutputFrameRate
+                FramerateDenominator: 1
+                GopSize: !Ref GopFrames
+                GopSizeUnits: FRAMES
+                GopClosedCadence: 1
+                SceneChangeDetect: DISABLED
+          - Name: video-480p
+            Width: !Ref SdWidth
+            Height: !Ref SdHeight
+            CodecSettings:
+              H264Settings:
+                Bitrate: !Ref SdBitrate
+                RateControlMode: CBR
+                BufSize: !Ref SdBufferSize
+                BufFillPct: 90
+                QualityLevel: STANDARD_QUALITY
+                Profile: MAIN
+                ScanType: PROGRESSIVE
+                ParControl: SPECIFIED
+                ParNumerator: 1
+                ParDenominator: 1
+                FramerateControl: SPECIFIED
+                FramerateNumerator: !Ref OutputFrameRate
+                FramerateDenominator: 1
+                GopSize: !Ref GopFrames
+                GopSizeUnits: FRAMES
+                GopClosedCadence: 1
+                SceneChangeDetect: DISABLED
+        AudioDescriptions:
+          - Name: audio-aac
+            AudioSelectorName: obs-audio
+            CodecSettings:
+              AacSettings:
+                Bitrate: !Ref AudioBitrate
+                SampleRate: !Ref AudioSampleRate
+                CodingMode: CODING_MODE_2_0
+                Profile: LC
+                RateControlMode: CBR
+                Spec: MPEG4
+        OutputGroups:
+          - Name: mediapackage-v2
+            OutputGroupSettings:
+              MediaPackageGroupSettings:
+                Destination:
+                  DestinationRefId: packaging
+                MediapackageV2GroupSettings:
+                  SegmentLength: !Ref SegmentSeconds
+                  SegmentLengthUnits: SECONDS
+                  Scte35Type: NONE
+            Outputs:
+              - OutputName: video720
+                VideoDescriptionName: video-720p
+                OutputSettings:
+                  MediaPackageOutputSettings:
+                    MediaPackageV2DestinationSettings:
+                      AudioRenditionSets: stereo
+              - OutputName: video480
+                VideoDescriptionName: video-480p
+                OutputSettings:
+                  MediaPackageOutputSettings:
+                    MediaPackageV2DestinationSettings:
+                      AudioRenditionSets: stereo
+              - OutputName: audio
+                AudioDescriptionNames: [audio-aac]
+                OutputSettings:
+                  MediaPackageOutputSettings:
+                    MediaPackageV2DestinationSettings:
+                      AudioGroupId: stereo
+                      HlsAutoSelect: 'YES'
+                      HlsDefault: 'YES'
+
+Outputs:
+  ChannelId:
+    Value:
+      Fn::Select:
+        - 6
+        - Fn::Split:
+            - ':'
+            - !GetAtt MediaLiveChannel.Arn

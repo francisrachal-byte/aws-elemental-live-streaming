@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Live stream player</title>
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/hls.js@1.7.4/dist/hls.min.js" crossorigin="anonymous"></script>
+  <script defer src="player.js"></script>
+</head>
+<body>
+  <main>
+    <header class="page-header">
+      <h1>Live stream player</h1>
+      <p id="status" class="status" role="status" data-state="ready">Ready</p>
+    </header>
+
+    <form id="source-form" autocomplete="off">
+      <label for="manifest">HLS manifest URL</label>
+      <div class="source-row">
+        <input id="manifest" type="url" placeholder="Paste the CloudFront playback URL" inputmode="url" spellcheck="false" required>
+        <button type="submit">Load stream</button>
+      </div>
+    </form>
+
+    <video id="video" controls playsinline crossorigin="anonymous" preload="metadata" aria-label="HLS playback"></video>
+    <p id="error" class="error" role="alert" hidden></p>
+    <button id="reconnect" class="secondary" type="button" disabled>Reconnect</button>
+
+    <section class="playback-info" aria-label="Playback information">
+      <div class="quality-control">
+        <label for="quality">Quality</label>
+        <select id="quality" aria-describedby="quality-note" disabled>
+          <option value="-1">Auto</option>
+        </select>
+        <p id="quality-note" class="note" hidden></p>
+      </div>
+
+      <dl class="metrics">
+        <div>
+          <dt>Resolution</dt>
+          <dd id="resolution">—</dd>
+        </div>
+        <div>
+          <dt>Estimated bandwidth</dt>
+          <dd id="bandwidth">—</dd>
+        </div>
+        <div>
+          <dt>Buffer ahead</dt>
+          <dd id="buffer">—</dd>
+        </div>
+        <div>
+          <dt>Live latency</dt>
+          <dd id="latency">—</dd>
+        </div>
+        <div>
+          <dt>Rebuffers</dt>
+          <dd id="rebuffers">0</dd>
+        </div>
+        <div>
+          <dt>Reconnect attempts</dt>
+          <dd id="attempts">0</dd>
+        </div>
+        <div>
+          <dt>Last successful segment</dt>
+          <dd id="last-segment">—</dd>
+        </div>
+        <div class="last-error">
+          <dt>Last playback error</dt>
+          <dd id="last-error">—</dd>
+        </div>
+      </dl>
+    </section>
+  </main>
+</body>
+</html>

@@ -1,0 +1,41 @@
+var allowedIp = ${jsonencode(viewer_ip)};
+var allowedOrigins = ${jsonencode(cors_origins)};
+var allowedHeaders = ${jsonencode(cors_headers)};
+var maxAge = ${jsonencode(cors_max_age)};
+
+function handler(event) {
+    var request = event.request;
+    var requestHeaders = request.headers;
+    var origin = requestHeaders.origin ? requestHeaders.origin.value : '';
+    var allowedOrigin = allowedOrigins.indexOf(origin) !== -1;
+    var responseHeaders = { 'cache-control': { value: 'no-store' } };
+
+    if (allowedOrigin) {
+        responseHeaders['access-control-allow-origin'] = { value: origin };
+    }
+
+    if (event.viewer.ip !== allowedIp || (origin && !allowedOrigin)) {
+        return { statusCode: 403, statusDescription: 'Forbidden', headers: responseHeaders };
+    }
+
+    if (request.method !== 'OPTIONS') {
+        return request;
+    }
+
+    var method = requestHeaders['access-control-request-method'];
+    var headers = requestHeaders['access-control-request-headers'];
+    var requestedHeaders = headers ? headers.value.toLowerCase().split(',') : [];
+    var acceptedHeaders = allowedHeaders.map(function (header) { return header.toLowerCase(); });
+    var validHeaders = requestedHeaders.every(function (header) {
+        return acceptedHeaders.indexOf(header.trim()) !== -1;
+    });
+    if (!allowedOrigin || !method || ['GET', 'HEAD'].indexOf(method.value) === -1 || !validHeaders) {
+        return { statusCode: 403, statusDescription: 'Forbidden', headers: responseHeaders };
+    }
+
+    responseHeaders['access-control-allow-methods'] = { value: 'GET, HEAD, OPTIONS' };
+    responseHeaders['access-control-allow-headers'] = { value: allowedHeaders.join(', ') };
+    responseHeaders['access-control-max-age'] = { value: String(maxAge) };
+    responseHeaders.vary = { value: 'Origin, Access-Control-Request-Method, Access-Control-Request-Headers' };
+    return { statusCode: 204, statusDescription: 'No Content', headers: responseHeaders };
+}

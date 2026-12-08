@@ -1,0 +1,10 @@
+# Copy this file to the ignored terraform.tfvars for a private deployment.
+# Use the standard AWS credential chain for authentication.
+environment = "lab"
+
+# Replace these placeholders and uncomment the settings in your private copy.
+# encoder_ipv4_cidr = "<your-public-IPv4>/32"
+# rtmp_stream_key   = "<private-random-value>"
+
+# The default leaves CloudWatch alarm actions disabled.
+# observability_sns_topic_arn = null

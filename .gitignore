@@ -1,0 +1,59 @@
+# Terraform working directories, state, plans, and crash logs
+.terraform/
+.terraform.d/
+*.tfstate
+*.tfstate.*
+.terraform.tfstate.lock.info
+*.tfplan
+*.tfplan.*
+*.plan
+*.plan.*
+tfplan
+*.log
+*.log.*
+logs/
+
+# Local Terraform inputs and CLI settings
+*.tfvars
+*.tfvars.json
+!terraform.tfvars.example
+.terraformrc
+terraform.rc
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+
+# Local credentials and environment files
+.aws/
+.private/
+private-evidence/
+/docs/screenshots/raw/
+*.private.json
+*policy-backup*.json
+*backup*policy*.json
+original-policies.json
+temporary-deny.json
+.env
+.env.*
+!.env.example
+!.terraform.lock.hcl
+
+# Dependencies and generated test files. Keep dependency manifests and lockfiles.
+node_modules/
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.cache/
+playwright-report/
+test-results/
+
+# Legacy empty scratch file
+/Medialive
+
+# Editor and operating system files
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
